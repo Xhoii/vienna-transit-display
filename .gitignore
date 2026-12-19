@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.vscode/
+.DS_Store
+config/stations.json
+data/offline_timetable.json
+data/wienerlinien-gtfs.zip
+data/gtfs_update_state.json
+data/.offline_timetable.next.json
+data/offline_rail_timetable.json
+data/oebb-gtfs.zip
+data/oebb_gtfs_update_state.json
+data/.offline_rail_timetable.next.json
