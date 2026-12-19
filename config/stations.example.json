@@ -1,0 +1,21 @@
+{
+  "refresh_interval_seconds": 30,
+  "oebb_gtfs_terms_accepted": false,
+  "stations": [
+    {
+      "name": "Example station → Example destination",
+      "navigation_group": "Example station · LINE",
+      "transport": "TRAM",
+      "stop_id": null,
+      "line_filter": null,
+      "timetable_stop_id": null
+    },
+    {
+      "name": "Example train view",
+      "navigation_group": "Example rail group",
+      "transport": "TRAIN",
+      "provider": "oebb",
+      "line_filters": ["EXAMPLE"]
+    }
+  ]
+}
