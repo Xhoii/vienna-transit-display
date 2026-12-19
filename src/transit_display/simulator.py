@@ -11,9 +11,11 @@ from .timetable import OfflineTimetable
 
 class TransitSimulator:
     """Horizontal arrows switch stop/line choices; vertical arrows switch their directions."""
-    def __init__(self, root: tk.Tk, stations: list[Station], refresh_seconds: int = 30):
+    def __init__(self, root: tk.Tk, stations: list[Station], refresh_seconds: int = 30,
+                 lcd_preview: bool = False):
         self.root = root
         self.stations = stations
+        self.lcd_preview = lcd_preview
         self.station_groups: dict[str, list[int]] = {}
         for index, station in enumerate(stations):
             group = station.navigation_group or station.name
@@ -48,27 +50,35 @@ class TransitSimulator:
             self.rail_timetable = None
             self.rail_timetable_error = str(exc)
         self.root.title("Vienna Transit Display")
-        self.root.geometry("480x320")
+        self.root.geometry("320x240" if lcd_preview else "480x320")
         self.root.configure(bg="#101820")
         self.root.resizable(False, False)
 
-        self.header = tk.Label(root, text="WIEN TRANSIT", bg="#101820",
-                               fg="#ffffff", font=("Segoe UI", 13, "bold"))
-        self.header.pack(pady=(12, 4))
+        if lcd_preview:
+            self.header = tk.Label(root, text="WIEN TRANSIT", bg="#101820",
+                                   fg="#ffffff", font=("Segoe UI", 10, "bold"))
+            self.header.pack(pady=(4, 1))
+        else:
+            self.header = tk.Label(root, text="WIEN TRANSIT", bg="#101820",
+                                   fg="#ffffff", font=("Segoe UI", 13, "bold"))
+            self.header.pack(pady=(12, 4))
         self.station_label = tk.Label(root, bg="#101820", fg="#00d4aa",
-                                      font=("Segoe UI", 16, "bold"),
-                                      wraplength=440, justify="center")
-        self.station_label.pack(pady=5)
+                                      font=("Segoe UI", 13 if lcd_preview else 16, "bold"),
+                                      wraplength=300 if lcd_preview else 440, justify="center")
+        self.station_label.pack(pady=(1, 2) if lcd_preview else 5)
         self.status = tk.Label(root, text="",
                                bg="#101820", fg="#f0b35a",
-                               font=("Segoe UI", 9, "bold"))
-        self.status.pack()
+                               font=("Segoe UI", 8 if lcd_preview else 9, "bold"))
+        self.status.pack(pady=(0, 1) if lcd_preview else 0)
         self.rows = tk.Frame(root, bg="#101820")
-        self.rows.pack(fill="both", expand=True, padx=18, pady=10)
-        self.footer = tk.Label(root, text="← / → station    ↑ / ↓ direction    Esc quit",
+        self.rows.pack(fill="both", expand=True,
+                       padx=8 if lcd_preview else 18, pady=4 if lcd_preview else 10)
+        footer_text = ("← → stops   ↑ ↓ direction" if lcd_preview
+                       else "← / → station    ↑ / ↓ direction    Esc quit")
+        self.footer = tk.Label(root, text=footer_text,
                                bg="#101820", fg="#aab4be",
-                               font=("Segoe UI", 9))
-        self.footer.pack(pady=(0, 10))
+                               font=("Segoe UI", 8 if lcd_preview else 9))
+        self.footer.pack(pady=(0, 3) if lcd_preview else (0, 10))
         root.bind("<Right>", self.next_station)
         root.bind("<Left>", self.previous_station)
         root.bind("<Down>", self.next_direction)
@@ -370,7 +380,9 @@ class TransitSimulator:
         for child in self.rows.winfo_children():
             child.destroy()
         tk.Label(self.rows, text=message, bg="#101820", fg="#aab4be",
-                 font=("Segoe UI", 11), wraplength=420).pack(pady=25)
+                 font=("Segoe UI", 9 if self.lcd_preview else 11),
+                 wraplength=290 if self.lcd_preview else 420).pack(
+                     pady=10 if self.lcd_preview else 25)
 
     def render(self):
         station = self.stations[self.index]
@@ -391,22 +403,26 @@ class TransitSimulator:
             child.destroy()
         for dep in departures:
             row = tk.Frame(self.rows, bg="#1c2a35")
-            row.pack(fill="x", pady=4)
+            row.pack(fill="x", pady=2 if self.lcd_preview else 4)
             tk.Label(row, text=dep.line, width=5, bg="#6946a5", fg="white",
-                     font=("Segoe UI", 14, "bold")).pack(side="left", padx=8, pady=7)
+                     font=("Segoe UI", 10 if self.lcd_preview else 14, "bold")).pack(
+                         side="left", padx=4 if self.lcd_preview else 8,
+                         pady=4 if self.lcd_preview else 7)
             tk.Label(row, text=dep.destination, bg="#1c2a35", fg="white",
-                     font=("Segoe UI", 12)).pack(side="left", padx=8)
+                     font=("Segoe UI", 9 if self.lcd_preview else 12),
+                     wraplength=135 if self.lcd_preview else 0,
+                     justify="left").pack(side="left", padx=4 if self.lcd_preview else 8)
             right = tk.Frame(row, bg="#1c2a35")
-            right.pack(side="right", padx=10)
+            right.pack(side="right", padx=4 if self.lcd_preview else 10)
             countdown = f"~{dep.minutes} min" if dep.realtime else f"{dep.minutes} min"
             tk.Label(right, text=countdown, bg="#1c2a35", fg="#00d4aa",
-                     font=("Segoe UI", 14, "bold")).pack(anchor="e")
+                     font=("Segoe UI", 11 if self.lcd_preview else 14, "bold")).pack(anchor="e")
             if dep.delay_minutes is not None:
                 delay = "on time" if dep.delay_minutes == 0 else f"{dep.delay_minutes:+d} min"
                 tk.Label(right, text=delay, bg="#1c2a35", fg="#f0b35a",
-                         font=("Segoe UI", 8, "bold")).pack(anchor="e")
+                         font=("Segoe UI", 7 if self.lcd_preview else 8, "bold")).pack(anchor="e")
 
-def run(stations: list[Station], refresh_seconds: int = 30):
+def run(stations: list[Station], refresh_seconds: int = 30, lcd_preview: bool = False):
     root = tk.Tk()
-    TransitSimulator(root, stations, refresh_seconds)
+    TransitSimulator(root, stations, refresh_seconds, lcd_preview)
     root.mainloop()

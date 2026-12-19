@@ -27,6 +27,12 @@ python -m transit_display.main
 ```
 Edit `config/stations.json` with your own stops and IDs. This personal file is ignored by Git; commit only `config/stations.example.json`. The example train entry is a placeholder; add your preferred ÖBB line groups locally with `provider: "oebb"` and `line_filters`.
 
+To preview the ELEGOO screen's 320×240 layout on Windows, run:
+```powershell
+python -m transit_display.main --lcd-preview
+```
+This changes the desktop window and compact layout only; it does not enable or verify the physical TFT.
+
 ## Tests
 ```powershell
 python -m pip install pytest
